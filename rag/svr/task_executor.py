@@ -1083,6 +1083,7 @@ async def do_handle_task(task):
     task_parser_config = task["parser_config"]
     task_start_ts = timer()
     toc_thread = None
+    incremental_result = None
     executor = concurrent.futures.ThreadPoolExecutor()
 
     # prepare the progress callback function
@@ -1231,7 +1232,6 @@ async def do_handle_task(task):
             return
         progress_callback(msg="Generate {} chunks".format(len(chunks)))
 
-        incremental_result = None
         try:
             incremental_result = await thread_pool_exec(
                 analyze_incremental_changes,

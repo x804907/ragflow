@@ -27,7 +27,6 @@ document re-indexing. Test scenarios include:
 """
 
 import pytest
-import xxhash
 from unittest.mock import MagicMock, patch, PropertyMock
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -621,64 +620,6 @@ class TestAnalyzeIncrementalChanges:
 
         embed_ids = {c["id"] for c in result.chunks_to_embed}
         assert "id1" in embed_ids
-
-
-class TestChunkIdConsistency:
-    """Test that chunk ID generation is consistent with existing code"""
-
-    def test_chunk_id_matches_task_executor_format(self):
-        """
-        Verify that our understanding of chunk ID generation matches
-        the actual implementation in task_executor.py.
-        """
-        content = "This is a test chunk content"
-        doc_id = "test_doc_123"
-
-        expected_id = xxhash.xxh64(
-            (content + doc_id).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        chunk = {
-            "content_with_weight": content,
-            "doc_id": doc_id,
-        }
-        actual_id = xxhash.xxh64(
-            (chunk["content_with_weight"] + str(chunk["doc_id"])).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        assert actual_id == expected_id
-
-    def test_content_change_changes_id(self):
-        """Verify that changing content changes the chunk ID"""
-        doc_id = "test_doc_123"
-        content1 = "Original content"
-        content2 = "Modified content"
-
-        id1 = xxhash.xxh64(
-            (content1 + doc_id).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        id2 = xxhash.xxh64(
-            (content2 + doc_id).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        assert id1 != id2
-
-    def test_doc_id_change_changes_id(self):
-        """Verify that changing doc_id changes the chunk ID"""
-        content = "Same content"
-        doc_id1 = "doc_1"
-        doc_id2 = "doc_2"
-
-        id1 = xxhash.xxh64(
-            (content + doc_id1).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        id2 = xxhash.xxh64(
-            (content + doc_id2).encode("utf-8", "surrogatepass")
-        ).hexdigest()
-
-        assert id1 != id2
 
 
 if __name__ == "__main__":
